@@ -40,3 +40,7 @@ A page on your own PC where several AIs work together on a project: one leads, t
 ## For developers
 
 Node 22, no packages. `npm test` runs the real server against pretend AI services and costs nothing. `lib/providers.mjs` holds the API styles, `lib/tools.mjs` the tools, `lib/engine.mjs` the team, `lib/kit.mjs` the extra tools, `lib/memory.mjs` the notes, and `lib/claude.mjs` and `lib/codex.mjs` the two sign-in links.
+
+## License
+
+[MIT](LICENSE): use, change and share it freely, and keep the license text with it.
