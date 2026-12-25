@@ -1,0 +1,4 @@
+{ "name": "ai-room", "version": "1.0.0", "private": true, "type": "module",
+  "description": "A local page where several AIs work together on your projects",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs", "test": "node --test test/room.test.mjs test/tags.test.mjs" } }

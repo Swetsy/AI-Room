@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="room" content="%PASS%">
+<meta name="where" content="%WHERE%">
+<title>AI Room</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><img src="/icon.svg" alt="" width="26" height="26"><strong>AI Room</strong></div>
+  <button id="new" class="main">New chat</button>
+  <button id="look" class="quiet"><span>Search</span><kbd>Ctrl K</kbd></button>
+  <nav id="chats" aria-label="Chats"></nav>
+</aside>
+
+<main>
+  <header id="top">
+    <button id="menu" class="icon" aria-label="Show chats">☰</button>
+    <div class="where"><h1><button id="title" title="Rename this chat">AI Room</button></h1><button id="folder" title="Open this folder"></button></div>
+    <button id="changes" hidden></button>
+    <label class="pick" id="accessBox" hidden>What may they do?
+      <select id="access">
+        <option value="ask">Ask me first</option>
+        <option value="edits">Edit files freely, ask for commands</option>
+        <option value="auto">Auto: ask only for risky things</option>
+        <option value="all">Allow all: never ask</option>
+        <option value="look">Look only</option>
+      </select>
+    </label>
+    <button id="tableButton" class="icon" aria-label="Show your AIs">◍</button>
+  </header>
+  <details id="plan" hidden><summary></summary><ol></ol></details>
+  <div id="scroll"><div id="talk" role="log" aria-label="Conversation"></div></div>
+  <button id="down" hidden>New messages ↓</button>
+  <section id="dock" aria-live="polite"></section>
+  <div id="compose" hidden>
+    <div id="queue" hidden></div>
+    <div id="names" hidden></div>
+    <div class="box">
+      <div id="shots" hidden></div>
+      <textarea id="text" rows="1" aria-label="Your message" placeholder="What should the team do?"></textarea>
+      <div class="bar">
+        <button id="attach" class="icon" title="Add pictures or text files. You can also paste or drop them." aria-label="Add pictures or files">＋</button><button id="jobsButton">Jobs</button><input id="files" type="file" multiple hidden>
+        <div class="seg" role="radiogroup" aria-label="How they work">
+          <button data-mode="team" role="radio" title="The lead does the work and hands out jobs">Lead and team</button>
+          <button data-mode="everyone" role="radio" title="Everyone answers on their own, then the lead picks the best">Ask everyone</button>
+        </div>
+        <button id="check" aria-pressed="false" title="A second AI looks for mistakes when something was changed. This uses extra tokens.">Check the work</button>
+        <span id="hint"></span>
+        <button id="stop" class="stop" hidden>Stop</button>
+        <button id="send" class="main">Send</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside id="table" aria-label="Your AIs">
+  <h2>At the table</h2>
+  <div id="seats"></div>
+  <div id="spent" hidden></div>
+  <div class="four"><button id="manage">Connect AIs</button><button id="tools">Tools</button><button id="memoryButton">Memory</button><button id="settings">Settings</button></div>
+</aside>
+
+<dialog id="people" aria-labelledby="peopleTitle">
+  <div class="head"><h2 id="peopleTitle">Your AIs</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body">
+    <section id="members"></section>
+    <h3>Services</h3>
+    <p class="soft">Paste a key and press Connect. It is saved on this PC only, locked to your Windows account. You pay each service for what its AI uses.</p>
+    <div id="services"></div>
+  </div>
+</dialog>
+
+<dialog id="kit" aria-labelledby="kitTitle">
+  <div class="head"><h2 id="kitTitle">Tools</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body">
+    <p class="soft">Extra tools (MCP) that every AI at the table can use. Each use asks you first, unless you choose "Always allow".</p>
+    <div id="kitList"></div>
+    <section id="kitFound"></section>
+    <section id="sites"></section>
+    <h3>Add another</h3>
+    <div class="addkit">
+      <label>Name <input id="kitName" maxlength="30" placeholder="Blender"></label>
+      <label class="long">Address or command <input id="kitTarget" spellcheck="false" placeholder="https://example.com/mcp  or  npx -y some-mcp-server"></label>
+      <label>Key name (if it needs one) <input id="kitKeyName" spellcheck="false" placeholder="SOME_API_KEY"></label>
+      <label>Key <input id="kitKey" type="password" autocomplete="off"></label>
+      <button id="kitAdd" class="main">Add tool</button>
+    </div>
+    <p class="soft">A command runs a program on your PC. Only add tools from makers you trust.</p>
+  </div>
+</dialog>
+
+<dialog id="memory" aria-labelledby="memoryTitle">
+  <div class="head"><h2 id="memoryTitle">Memory</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body">
+    <label class="switch"><input id="memoryOn" type="checkbox"> Remember things between chats</label>
+    <p class="soft">The lead AI starts every chat with these notes, and all AIs can search your older chats about the same project. Notes are sent to the AI services you use, so keep passwords out.</p>
+    <div id="notes"></div>
+  </div>
+</dialog>
+
+<dialog id="options" aria-labelledby="optionsTitle">
+  <div class="head"><h2 id="optionsTitle">Settings</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body">
+    <label class="row">Colours <select id="theme"><option value="">Same as Windows</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    <label class="switch"><input id="notify" type="checkbox"> Tell me when they're done or need me, while I'm in another window</label>
+    <label class="row">Pause a message after this many tokens <input id="limit" inputmode="numeric"></label>
+    <h3>This PC</h3>
+    <section id="thisPc" class="pc"></section>
+    <h3>Tokens used</h3>
+    <section id="usage" class="pc"></section>
+    <h3>Your phone</h3>
+    <div id="phone"></div>
+    <h3>Keys</h3>
+    <dl class="keys"><dt><kbd>Ctrl K</kbd></dt><dd>Search chats and do things</dd><dt><kbd>Alt Y</kbd> <kbd>Alt N</kbd></dt><dd>Say yes or no to a question</dd><dt><kbd>Esc</kbd></dt><dd>Stop the AIs, when you press it twice</dd><dt><kbd>Shift Enter</kbd></dt><dd>New line</dd><dt><kbd>@</kbd></dt><dd>Talk to one AI, or name a file in the project. <kbd>Tab</kbd> picks it</dd></dl>
+  </div>
+</dialog>
+
+<dialog id="diffs" aria-labelledby="diffsTitle">
+  <div class="head"><h2 id="diffsTitle">Changed in this chat</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body"><p class="soft">Files the AIs edited one by one. The line after each job also lists files changed by commands, and can put them all back. Changes inside Roblox Studio are not covered, so save your place there.</p><div id="diffList"></div></div>
+</dialog>
+
+<dialog id="palette" aria-label="Search">
+  <input id="seek" placeholder="Search your chats, or type what you want to do" spellcheck="false" autocomplete="off" role="combobox" aria-controls="hits" aria-expanded="true">
+  <div id="hits" role="listbox"></div>
+</dialog>
+<dialog id="big" aria-label="Picture"><img alt="Picture, large"></dialog>
+
+<dialog id="jobs" aria-labelledby="jobsTitle">
+  <div class="head"><h2 id="jobsTitle">Saved jobs</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body"><p class="soft">Things you often ask, one press away. Put a part in [brackets] if you want to fill it in each time.</p><div id="jobList"></div><button id="jobNew">Add a job</button></div>
+</dialog>
+
+<dialog id="putback" aria-labelledby="putbackTitle">
+  <div class="head"><h2 id="putbackTitle">Put the files back?</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body"><p id="putbackText"></p><div id="putbackList" class="files"></div>
+    <p class="soft">This also takes back changes you made yourself since then. Files over 2 MB and files your project ignores stay as they are. You can undo it afterwards.</p>
+    <div class="choices"><button id="putbackGo" class="main">Put them back</button><button data-close>Cancel</button></div></div>
+</dialog>
+
+<dialog id="sure" aria-labelledby="sureTitle">
+  <div class="head"><h2 id="sureTitle">Allow everything in this chat?</h2></div>
+  <div class="body">
+    <p>No AI will ask you anything. They can delete files, run any command on your PC, use the internet, read keys in the project and spend credits in your tools. Edits can be undone here. Commands and tools can't.</p>
+    <p class="soft">Auto also keeps them working, but still stops for the risky things.</p>
+    <div class="choices"><button id="sureAuto" class="main">Use Auto instead</button><button id="sureAll">Allow everything</button><button data-close>Cancel</button></div>
+  </div>
+</dialog>
+
+<dialog id="folders" aria-labelledby="foldersTitle">
+  <div class="head"><h2 id="foldersTitle">Which project?</h2><button class="icon" data-close aria-label="Close">✕</button></div>
+  <div class="body">
+    <div id="recent"></div>
+    <div class="path"><input id="at" aria-label="Folder" spellcheck="false"><button id="use" class="main">Open this folder</button></div>
+    <div class="path"><button id="fresh">New folder here</button><input id="freshName" hidden maxlength="80" placeholder="Name of the new folder, then Enter" aria-label="Name of the new folder"></div>
+    <div id="list"></div>
+  </div>
+</dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Room</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="login">
+<main>
+  <img src="/icon.svg" alt="" width="56" height="56">
+  <h1>Connect this phone</h1>
+  <p class="soft">On your PC, open AI Room, then Settings, and press "Add a phone". Type the code you see there.</p>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" aria-label="Code" placeholder="1234 5678">
+  <button id="go" class="main">Connect</button>
+  <p id="fault" class="fault" role="alert"></p>
+</main>
+<script type="module" src="/login.js"></script>
+</body>
+</html>

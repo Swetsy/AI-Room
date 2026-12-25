@@ -1,0 +1,4 @@
+* text=auto
+# Windows needs its own line ends in start files, also in the ZIP from GitHub.
+*.cmd text eol=crlf
+*.ico binary
